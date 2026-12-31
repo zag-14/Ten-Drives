@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ten Drives football ratings</title>
+<meta name="claude:search" content="College football ratings site for all FBS teams, in the spirit of KenPom. Sortable table of opponent-adjusted offense, defense, pace, luck and schedule strength, plus weekly game predictions, team pages, conference ratings and a matchup predictor. Dark green football field header with a dot for every team over a dense white table. Also: FBS power rankings, efficiency ratings, CFB analytics.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&family=Rokkitt:wght@600..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1310);--ink:light-dark(#131a16,#e8eeea);--mute:light-dark(#56635b,#9daba3);--line:light-dark(#dde4df,#26312b);--row:light-dark(#f3f7f4,#141c18);
+--turf:light-dark(#1c5a3b,#123c29);--turf2:light-dark(#22663f,#16472f);--chalk:#f5f8f2;--pylon:light-dark(#c2410c,#ff8d50);--spot:#ff9a5c;--good:light-dark(#1c5a3b,#5fb489)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;font-stretch:92%;overflow-x:clip}
+h1,h2,h3{font-family:Rokkitt,Rockwell,"Roboto Slab",Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(25px,3vw,32px)}h3{font-size:21px}p{margin:0;max-width:68ch}
+a{color:inherit;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--spot);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}.scroll{overflow-x:auto}.scroll a{flex:none}.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.turf{background:var(--turf);color:var(--chalk)}
+.top{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;padding-block:12px 4px}
+.mark{font:800 25px/1 Rokkitt,Rockwell,Georgia,serif;text-decoration:none;padding-block:10px}
+nav{display:flex;gap:4px;flex:1 1 auto;margin-inline:-10px;scrollbar-width:none}
+nav a{padding:10px;text-decoration:none;white-space:nowrap;font-weight:500;color:color-mix(in srgb,var(--chalk) 82%,transparent);border-bottom:3px solid transparent}
+nav a:hover{color:var(--chalk)}nav a[aria-current]{color:var(--chalk);border-color:var(--spot)}
+select,input[type=search]{font:inherit;font-size:16px;height:44px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 10px;max-width:100%}
+.turf select{background:var(--turf2);color:var(--chalk);border-color:color-mix(in srgb,var(--chalk) 45%,transparent)}
+</style>
+<header class="turf"><div class="wrap top">
+<a class="mark" href="#ratings" data-page="ratings">Ten Drives</a>
+<nav class="scroll" aria-label="Pages">
+<a href="#ratings" data-page="ratings">Ratings</a><a href="#games" data-page="games">Games</a><a href="#factors" data-page="factors">Factors</a><a href="#conferences" data-page="conferences">Conferences</a><a href="#matchup" data-page="matchup">Matchup</a><a href="#method" data-page="method">How it works</a>
+</nav>
+<label>Season <select id="season" aria-label="Season"></select></label>
+</div></header>
+
+<style>
+.hero{padding-block:18px 0}.hero .wrap{display:grid;gap:6px}.hero p{color:color-mix(in srgb,var(--chalk) 86%,transparent)}
+.field{display:block;width:100%;height:190px;margin-top:6px;overflow:visible}.field text{fill:var(--chalk);font-size:13px}.field .yd{fill:color-mix(in srgb,var(--chalk) 72%,transparent)}
+.field circle{fill:var(--chalk);stroke:var(--turf);stroke-width:1.5}.field a:hover circle,.field a:focus circle{fill:var(--spot)}.field .on circle{fill:var(--spot)}.field .off circle{opacity:.28}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:18px 12px}.bar input{flex:0 1 240px}.bar .mute{margin-inline-start:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:5px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;vertical-align:bottom;color:var(--mute)}thead tr:last-child th{border-bottom:2px solid var(--ink)}
+.grp th{border:0;text-align:center;padding-bottom:0}.grp th[colspan]:not(:empty){box-shadow:inset 0 -1px var(--line)}
+.l,.name{text-align:left}.name{font-weight:600}.name b{display:inline-block;width:2.1em;font-weight:500;color:var(--mute)}
+td i{font-style:normal;font-size:13px;color:var(--mute);display:inline-block;width:2.2em;text-align:left;padding-left:5px}
+td.net{font-weight:700}tbody tr:hover>*{background:var(--row)}
+th button{all:unset;cursor:pointer;padding:6px 0;color:inherit}th button:hover{color:var(--ink);text-decoration:underline}th button:focus-visible{outline:3px solid var(--spot)}
+th[aria-sort] button{color:var(--ink)}th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] button::after{content:" ▴"}
+.up{color:var(--good)}.dn{color:var(--pylon)}
+@media(min-width:1180px){.wide{overflow:visible}.wide thead tr:last-child th{position:sticky;top:0;background:var(--bg);z-index:2}}
+@media(max-width:1179px){.wide .name{position:sticky;left:0;background:var(--bg);z-index:1}}
+@media(max-width:960px){.top nav{order:3;flex-basis:100%}.top label{margin-inline-start:auto}}
+@media(max-width:600px){.p0{display:none}.bar input,.bar select{flex:1 1 140px}table{font-size:14px}th,td{padding-inline:6px}.name b{width:1.9em}.wide .name{max-width:44vw;overflow:hidden;text-overflow:ellipsis}.field{height:170px}.bar .mute{margin:0;flex-basis:100%}}
+main{padding-bottom:64px}
+.note{font-size:15px;color:var(--mute);padding-top:16px;max-width:none;columns:2 380px;column-gap:40px}.note p{break-inside:avoid;padding-bottom:8px}.note b{color:var(--ink);font-weight:600}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:6px 10px;border-radius:4px;z-index:9;max-width:260px}
+</style>
+<style>
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:26px 36px}
+.game{border-top:2px solid var(--ink);padding-top:8px}.game header{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);min-height:42px;line-height:1.4}
+.game table{font-size:16px}.game th{font-size:13px;font-weight:500;padding-block:2px;border:0}.game td{border:0;padding-block:3px}.game thead tr:last-child th{border:0}.game .name{white-space:normal}.game .won{font-weight:800}.game .lost{font-weight:500}.game td.name{font-weight:inherit}
+.odds{height:6px;display:flex;gap:2px;margin-top:6px}.odds span{background:color-mix(in srgb,var(--mute) 40%,transparent)}.odds span.fav{background:var(--good)}
+.tag{color:var(--pylon);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:14px 40px;padding-block:20px 6px}.stats div{display:grid}.stats b{font:700 32px/1.1 Rokkitt,Rockwell,Georgia,serif;font-variant-numeric:lining-nums}.stats span{font-size:15px;color:var(--mute)}.turf .stats span{color:color-mix(in srgb,var(--chalk) 84%,transparent)}.turf .stats{padding-block:16px 22px}
+.seg{display:inline-flex;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:4px;overflow:hidden}.seg label{position:relative;display:grid;place-items:center;padding:0 14px;height:42px;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}.seg label:has(:checked){background:var(--turf);color:var(--chalk)}.seg label:has(:focus-visible){outline:3px solid var(--spot);outline-offset:-3px}
+.heat td{border-color:var(--bg)}.heat td i{color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.strip{height:22px;width:100%;min-width:220px;display:block}.strip circle{fill:var(--good);fill-opacity:.62}.strip line{stroke:var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:36px 48px;padding-top:28px}.two>section:not(.prose)>h2{padding-bottom:10px}
+@media(min-width:1000px){.team{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.chart{width:100%;height:260px;display:block;touch-action:pan-y}.chart text{fill:var(--mute);font-size:13px}.chart .end{fill:var(--ink);font-weight:700;font-size:15px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px 24px;align-items:start;text-align:center;padding-block:14px 20px}.score b{font:800 clamp(56px,11vw,104px)/.9 Rokkitt,Rockwell,Georgia,serif}.score span{font-size:18px}.score div{display:grid;gap:8px}.score small{font-size:16px;opacity:.85}.score p{margin-top:clamp(18px,4vw,40px)}
+.turf .odds{height:12px;margin:0}.turf .odds span{background:color-mix(in srgb,var(--chalk) 30%,transparent)}.turf .odds span.fav{background:var(--spot)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;align-items:end;padding-top:14px}.pick label{display:grid;gap:4px}.pick select{width:100%}.turf .seg{border-color:color-mix(in srgb,var(--chalk) 45%,transparent);display:flex}.turf .seg label{flex:1}.turf .seg label:has(:checked){background:var(--chalk);color:#14382a}
+.prose{display:grid;gap:14px;align-content:start}.prose h2{padding-top:18px}dl{margin:0;display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:8px 20px}dt{font-weight:700}dd{margin:0;max-width:62ch}
+@media(max-width:600px){dl{grid-template-columns:1fr;gap:2px}dd{padding-bottom:10px}.score{gap:8px 10px}}
+footer{border-top:1px solid var(--line);padding-block:20px 40px;font-size:15px;color:var(--mute)}
+</style>
+<div id="app"><section class="turf hero"><div class="wrap"><h1>College football, ten drives at a time</h1><p>Loading the ratings…</p></div></section></div>
+<footer><div class="wrap"><p>Data from <a href="https://www.sportsdataverse.org/">SportsDataverse</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), drawn from ESPN and CollegeFootballData. Ratings are this site's own calculation. Not affiliated with the NCAA, any school or KenPom.</p></div></footer>
+
+<script>
+{
+const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)], app = $('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN = '−', sg = (v, k = 1) => v == null ? '–' : (v > 0 ? '+' : v < 0 && Number(v.toFixed(k)) !== 0 ? MIN : '') + Math.abs(v).toFixed(k), fx = (v, k = 1) => v == null ? '–' : (v < 0 ? MIN : '') + Math.abs(v).toFixed(k);
+const day = (s, o = {month: 'short', day: 'numeric'}) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', o); };
+const clock = t => { if (!t) return 'Time TBD'; const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'} ET`; };
+const phi = z => { const t = 1 / (1 + .3275911 * Math.abs(z) / Math.SQRT2), e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-(z ** 2) / 2); return .5 * (1 + (z < 0 ? -e : e)); };
+let S = {conf: '', q: '', sort: {}, week: {}, order: 'time', side: 'fo', a: null, b: null, loc: '0'}, IDX, D, cache = {};
+// lower is better for these
+const LOW = new Set(['d', 'sd']);
+const ranks = (rows, get, low) => { const v = rows.map(t => [t.id, get(t)]).filter(x => x[1] != null).sort((a, b) => low ? a[1] - b[1] : b[1] - a[1]), r = {}; v.forEach(([id, x], i) => r[id] = i && x === v[i - 1][1] ? r[v[i - 1][0]] : i + 1); return r; };
+async function load(y) {
+  if (cache[y]) return cache[y];
+  const r = await fetch(`data/${y}.json`); if (!r.ok) throw new Error(`Season ${y} did not load`);
+  const d = await r.json(); d.by = Object.fromEntries(d.teams.map(t => [t.id, t]));
+  d.rk = {}; for (const k of ['net', 'o', 'd', 't', 'luck', 'wab', 'sos', 'so', 'sd', 'nc']) d.rk[k] = ranks(d.teams, t => t[k], LOW.has(k));
+  d.n = d.teams[0].hist.length; d.at = Array.from({length: d.n}, (_, k) => ranks(d.teams, t => t.hist[k]));
+  d.f = {}; for (const s of ['fo', 'fd']) d.f[s] = FACT.map((f, i) => ranks(d.teams, t => t[s][i], f.dir === 0 ? false : (f.dir < 0) !== (s === 'fd')));
+  return cache[y] = d;
+}
+const FACT = [
+  {n: 'Success rate', u: '%', k: 1, dir: 1, d: 'Share of plays that improve the offense\'s expected points.'},
+  {n: 'Big plays', u: '%', k: 1, dir: 1, d: 'Share of plays the source data counts as explosive.'},
+  {n: 'Finishing', u: '', k: 2, dir: 1, d: 'Points per drive that gets inside the opponent\'s 40.'},
+  {n: 'Field position', u: '', k: 1, dir: 1, d: 'Average starting spot, as yards from the offense\'s own goal line.'},
+  {n: 'Turnovers', u: '%', k: 1, dir: -1, d: 'Share of drives that end in an interception or lost fumble.'},
+  {n: 'Yards per play', u: '', k: 2, dir: 1, d: ''}, {n: 'EPA per play', u: '', k: 2, dir: 1, d: 'Expected points added per play.'},
+  {n: 'Pass rate', u: '%', k: 1, dir: 0, d: ''}, {n: 'Sec. per play', u: '', k: 1, dir: 0, d: 'Seconds of game clock used per play.'}];
+const url = p => '#' + p + (String(D.season) === IDX.current ? '' : '-' + D.season);
+const nm = id => D.by[id]?.n ?? D.fcs[id] ?? 'Unknown', link = id => D.by[id] ? `<a href="${url('team-' + id)}">${esc(D.by[id].n)}</a>` : esc(nm(id));
+const pct = p => p > .995 ? '>99%' : p < .005 ? '<1%' : Math.round(p * 100) + '%';
+// whole-number score that always shows the favorite ahead
+const pair = (h, a, wp) => { let x = Math.round(h), y = Math.round(a); if (x === y) wp >= .5 ? x++ : y++; return [x, y]; };
+const wl = t => `${t.w}–${t.l}`;
+const through = () => D.through ? `Through games of ${day(D.through, {month: 'long', day: 'numeric', year: 'numeric'})}. ${D.played} of ${D.scheduled} games played.` : `Preseason. ${D.scheduled} games scheduled.`;
+const confs = () => [...new Set(D.teams.map(t => t.c))].sort();
+const confSel = () => `<select id="conf" aria-label="Conference"><option value="">All conferences</option>${confs().map(c => `<option${c === S.conf ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>`;
+const shown = () => D.teams.filter(t => (!S.conf || t.c === S.conf) && (!S.q || t.n.toLowerCase().includes(S.q.toLowerCase())));
+
+// tooltips
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.append(tip);
+const showTip = (x, y, html) => { tip.innerHTML = html; tip.hidden = false; const r = tip.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - r.width - 8, Math.max(8, x - r.width / 2)) + 'px'; tip.style.top = (y - r.height - 14 < 4 ? y + 18 : y - r.height - 14) + 'px'; };
+addEventListener('pointerover', e => { const t = e.target.closest?.('[data-tip]'); if (t) { const r = t.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top, esc(t.dataset.tip)); } else if (!e.target.closest?.('.chart')) tip.hidden = true; });
+addEventListener('scroll', () => tip.hidden = true, {passive: true});
+addEventListener('focusin', e => { const t = e.target.closest?.('.field a'); if (t) { const r = t.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top, esc(t.dataset.tip)); } });
+
+let drawNow = () => {}; const sizer = new ResizeObserver(() => drawNow());
+const onSize = (el, fn) => { sizer.disconnect(); drawNow = () => el.isConnected && fn(); sizer.observe(el); };
+
+// sortable tables
+function sortBy(id, rows, cols, def) {
+  const s = S.sort[id] ?? def, c = cols.find(c => c.key === s.key) ?? cols[0];
+  return [...rows].sort((a, b) => { const x = c.get(a), y = c.get(b); if (x == null || y == null) return (x == null) - (y == null); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * (s.asc ? 1 : -1); });
+}
+const heads = (id, cols, def) => { const s = S.sort[id] ?? def; return cols.map(c => `<th class="${c.cls ?? ''}"${s.key === c.key ? ` aria-sort="${s.asc ? 'ascending' : 'descending'}"` : ''}${c.span ? ` colspan="${c.span}"` : ''}><button data-sort="${id}" data-key="${c.key}" data-asc="${c.low ? 1 : 0}"${c.tip ? ` data-tip="${esc(c.tip)}"` : ''}>${esc(c.h)}</button></th>`).join(''); };
+
+const PAGES = {
+ratings() {
+  const T = D.teams, [a, b] = T, gap = a.net - b.net, prev = D.n > 1 ? D.at[D.n - 2] : null;
+  const cols = [
+    {key: 'net0', h: 'Team', cls: 'name', get: t => t.n, low: 1},
+    {key: 'chg', h: 'Move', cls: 'p0', get: t => prev ? prev[t.id] - D.at[D.n - 1][t.id] : 0, tip: 'Places gained or lost since the start of the latest week'},
+    {key: 'c', h: 'Conference', cls: 'l p0', get: t => t.c, low: 1}, {key: 'wl', h: 'W–L', get: t => t.w / (t.w + t.l || 1) + t.w / 1000},
+    ...[['net', 'Net', 'Offense minus defense'], ['o', 'Offense', 'Points per 10 drives against an average defense'], ['d', 'Defense', 'Points allowed per 10 drives against an average offense. Lower is better'], ['t', 'Pace', 'Drives per game, adjusted for opponents'], ['luck', 'Luck', 'Winning percentage beyond what the scoring margins suggest'], ['wab', 'Résumé', 'Wins compared with what the No. 12 team would expect from this schedule'], ['sos', 'Net', 'Average opponent net rating'], ['so', 'Offense', 'Average opponent offense'], ['sd', 'Defense', 'Average opponent defense'], ['nc', 'Non-conf.', 'Average rating of non-conference opponents']].map(([k, h, tip]) => ({key: k, h, tip, get: t => t[k], low: LOW.has(k)}))];
+  const def = {key: 'net', asc: false}, R = D.rk;
+  const cell = (t, k, f) => `<td class="${k}">${f(t[k])}<i>${R[k][t.id] ?? ''}</i></td>`;
+  const body = () => sortBy('ratings', shown(), cols, def).map(t => { const m = prev ? prev[t.id] - D.at[D.n - 1][t.id] : 0; return `<tr><td class="name"><b>${R.net[t.id]}</b>${link(t.id)}</td><td class="p0 ${m > 0 ? 'up' : m < 0 ? 'dn' : 'mute'}">${m > 0 ? '▲' + m : m < 0 ? '▼' + -m : '–'}</td><td class="l p0">${esc(t.c)}</td><td>${wl(t)}</td>${cell(t, 'net', sg)}${cell(t, 'o', fx)}${cell(t, 'd', fx)}${cell(t, 't', fx)}${cell(t, 'luck', v => sg(v, 3).replace('0.', '.'))}${cell(t, 'wab', sg)}${cell(t, 'sos', sg)}${cell(t, 'so', fx)}${cell(t, 'sd', fx)}${cell(t, 'nc', sg)}</tr>`; }).join('') || '<tr><td class="name" colspan="14">No team matches that search.</td></tr>';
+  app.innerHTML = `<section class="turf hero"><div class="wrap"><h1>${esc(a.n)} ${gap < .05 ? `and ${esc(b.n)} are level` : `leads ${esc(b.n)} by ${gap.toFixed(1)}`}</h1><p>${through()} Each dot is a team, placed by points better or worse than an average FBS team over ten drives.</p><svg class="field" role="group" aria-label="All teams by net rating"></svg></div></section>
+  <main class="wrap"><div class="bar"><input id="q" type="search" placeholder="Find a team" aria-label="Find a team" value="${esc(S.q)}">${confSel()}<span class="mute">Small numbers are national ranks</span></div>
+  <div class="scroll wide"><table><thead><tr class="grp"><th class="name"></th><th class="p0"></th><th class="p0"></th><th></th><th colspan="3">Per 10 drives</th><th colspan="3"></th><th colspan="4">Strength of schedule</th></tr><tr>${heads('ratings', cols, def)}</tr></thead><tbody>${body()}</tbody></table></div>
+  <div class="note"><p><b>Net</b> is offense minus defense: the points a team would win by over ten drives against an average FBS team, wherever the ball is kicked off.</p><p><b>Résumé</b> is the outcome side: wins above or below what the No. 12 team would expect from the same schedule.</p><p><b>Luck</b> compares the record with the scoring margins. Teams that win the close ones sit high.</p><p><b>Move</b> is places gained or lost since the latest week began.</p></div></main>`;
+  const svg = $('.field');
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight, lo = Math.floor(Math.min(...T.map(t => t.net)) / 10) * 10, hi = Math.ceil(Math.max(...T.map(t => t.net)) / 10) * 10, r = W < 600 ? 4 : 5.5, x = v => 14 + (v - lo) / (hi - lo) * (W - 28), mid = H / 2 + 2, put = [];
+    let g = ''; for (let v = lo; v <= hi; v += 5) { const X = x(v), ten = v % 10 === 0; if (ten) g += `<line x1="${X}" x2="${X}" y1="0" y2="${H - 24}" stroke="var(--chalk)" stroke-opacity="${v ? .3 : .7}" stroke-width="${v ? 1.5 : 2.5}"/><text class="yd" x="${X}" y="${H - 7}" text-anchor="${v === lo ? 'start' : v === hi ? 'end' : 'middle'}"${v === lo ? ' dx="-12"' : v === hi ? ' dx="12"' : ''}>${v ? sg(v, 0) : 'Average'}</text>`; else for (const y of [0, H - 34]) g += `<line x1="${X}" x2="${X}" y1="${y}" y2="${y + 10}" stroke="var(--chalk)" stroke-opacity=".3" stroke-width="1.5"/>`; }
+    const tag = W < 600 ? 2 : 6;
+    g += T.map((t, i) => { const X = x(t.net); let y = mid - 10, k = 0; while (put.some(p => (p[0] - X) ** 2 + (p[1] - y) ** 2 < (2 * r + .5) ** 2)) { k++; y = mid - 10 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * r * .8; } put.push([X, y]); return `<a href="${url('team-' + t.id)}" data-tip="${esc(`${i + 1}. ${t.n} ${sg(t.net)} (${wl(t)})`)}" aria-label="${esc(t.n)} ${sg(t.net)}" class="${S.conf ? (t.c === S.conf ? 'on' : 'off') : ''}"><circle cx="${X.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/></a>`; }).join('');
+    const taken = []; T.slice(0, tag).forEach((t, i) => { const X = put[i][0], w = t.n.length * 7.2, end = X + w / 2 > W; let L = 0; const a = end ? W - w : X - w / 2; while (taken.some(q => q[0] === L && a < q[2] + 6 && a + w > q[1] - 6)) L++; if (L > 4) return; taken.push([L, a, a + w]); const down = L % 2, y = down ? mid + 34 + (L >> 1) * 17 : mid - 50 - (L >> 1) * 17, py = put[i][1]; if (y < 10 || y > H - 34) return; g += `<line x1="${X}" x2="${X}" y1="${down ? py + r : py - r}" y2="${down ? y - 12 : y + 4}" stroke="var(--chalk)" stroke-opacity=".6"/><text x="${end ? W : X}" y="${y}" text-anchor="${end ? 'end' : 'middle'}" font-weight="600">${esc(t.n)}</text>`; });
+    svg.innerHTML = g;
+  };
+  onSize(svg, draw);
+  $('#q').oninput = e => { S.q = e.target.value; $('tbody').innerHTML = body(); };
+  $('#conf').onchange = e => { S.conf = e.target.value; $('tbody').innerHTML = body(); draw(); };
+},
+
+games() {
+  const wk = D.weeks.map((w, i) => [i, w]).filter(x => x[1]), next = D.games.find(g => g.hs == null), dflt = next ? next.k : wk.at(-1)[0], k = S.week[D.season] ?? dflt;
+  const at = Math.min(k, D.n - 1), rk = id => D.at[at][id], q = g => Math.min(...[g.h, g.a].map(i => D.by[i] ? 60 - D.by[i].hist[at] : 99)) + Math.max(...[g.h, g.a].map(i => D.by[i] ? 60 - D.by[i].hist[at] : 99));
+  let L = D.games.filter(g => g.k === k && (!S.conf || [g.h, g.a].some(i => D.by[i]?.c === S.conf)));
+  const ord = {time: (a, b) => (a.hs != null) - (b.hs != null), best: (a, b) => q(a) - q(b), close: (a, b) => Math.abs(a.wp - .5) - Math.abs(b.wp - .5), upset: (a, b) => sp(b) - sp(a)};
+  const sp = g => g.hs == null ? -1 : 1 - (g.hs > g.as ? g.wp : 1 - g.wp);
+  L = [...L].sort(ord[S.order]);
+  const V = L.filter(g => g.hs != null && D.by[g.h] && D.by[g.a]), hit = V.filter(g => (g.ph > g.pa) === (g.hs > g.as)).length, miss = V.reduce((s, g) => s + Math.abs(g.ph - g.pa - g.hs + g.as), 0) / V.length, VL = V.filter(g => g.ln != null), lm = VL.reduce((s, g) => s + Math.abs(g.ln - g.hs + g.as), 0) / VL.length;
+  const row = (g, h) => { const id = h ? g.h : g.a, p = h ? g.wp : 1 - g.wp, f = g.hs != null, s = h ? g.hs : g.as, o = h ? g.as : g.hs, c = h ? g.ch : g.ca, pr = pair(g.ph, g.pa, g.wp); return `<tr class="${f ? (s > o ? 'won' : 'lost') : 'won'}"><td class="name"><b>${rk(id) ?? 'FCS'}</b>${link(id)}</td><td>${pct(p)}</td><td>${pr[h ? 0 : 1]}</td>${f ? `<td>${s}</td><td class="${c > 0 ? 'up' : c < 0 ? 'dn' : ''}">${D.by[id] ? sg(c) : ''}</td>` : ''}</tr>`; };
+  const card = g => { const f = g.hs != null, up = f && sp(g) > .65, note = g.nt ? esc(g.nt) : g.x ? 'Neutral site' : '', ln = g.ln == null ? '' : g.ln === 0 ? 'Line: even' : `Line: ${esc(nm(g.ln > 0 ? g.h : g.a))} ${MIN}${Math.abs(g.ln)}`;
+    return `<article class="game"><header><span>${day(g.d, {weekday: 'short', month: 'short', day: 'numeric'})}${f ? '' : ', ' + clock(g.tm)}${note ? '<br>' + note : ''}</span><span style="text-align:right">${ln}${up ? '<br><span class="tag">Upset</span>' : ''}</span></header><table><thead><tr><th class="l">${g.x ? 'Neutral site' : 'Home team second'}</th><th>Win odds</th><th>Predicted</th>${f ? '<th>Final</th><th>Rating</th>' : ''}</tr></thead><tbody>${row(g, 0)}${row(g, 1)}</tbody></table><div class="odds"><span class="${g.wp < .5 ? 'fav' : ''}" style="width:${(1 - g.wp) * 100}%"></span><span class="${g.wp >= .5 ? 'fav' : ''}" style="width:${g.wp * 100}%"></span></div></article>`; };
+  const left = L.filter(g => g.hs == null).length;
+  app.innerHTML = `<main class="wrap" style="padding-top:26px"><h1>${left && left === L.length ? 'What to expect' : left ? `${left} game${left > 1 ? 's' : ''} to go, ${L.length - left} in the books` : 'What we said, what happened'}</h1>
+  <div class="bar"><select id="wk" aria-label="Week">${wk.map(([i, w]) => `<option value="${i}"${i === k ? ' selected' : ''}>${esc(w)}</option>`).join('')}</select>${confSel()}<select id="ord" aria-label="Order">${[['time', 'By date'], ['best', 'Best teams first'], ['close', 'Closest first'], ['upset', 'Biggest upsets first']].map(([v, l]) => `<option value="${v}"${v === S.order ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+  ${V.length ? `<div class="stats" style="padding-top:0"><div><b>${hit} of ${V.length}</b><span>winners picked</span></div><div><b>${miss.toFixed(1)}</b><span>points off per game</span></div>${VL.length ? `<div><b>${lm.toFixed(1)}</b><span>points off for the betting line</span></div>` : ''}</div>` : ''}
+  <div class="games" style="padding-top:16px">${L.map(card).join('') || '<p>No games for that conference this week.</p>'}</div>
+  <div class="note" style="padding-top:28px"><p>Predictions for finished games use only what was known before that week. The number by each team is its rank entering the week. <b>Rating</b> is how far the week moved the team's net rating.</p></div></main>`;
+  $('#wk').onchange = e => { S.week[D.season] = +e.target.value; PAGES.games(); }; $('#conf').onchange = e => { S.conf = e.target.value; PAGES.games(); }; $('#ord').onchange = e => { S.order = e.target.value; PAGES.games(); };
+},
+
+factors() {
+  const s = S.side, off = s === 'fo', R = D.f[s], N = D.teams.length, id = 'f' + s;
+  const cols = [{key: 'n', h: 'Team', cls: 'name', get: t => t.n, low: 1}, {key: 'net', h: off ? 'Offense' : 'Defense', get: t => off ? t.o : t.d, low: !off}, ...FACT.map((f, i) => ({key: 'k' + i, h: f.n, tip: f.d, get: t => t[s][i], low: f.dir !== 0 && (f.dir < 0) !== !off}))], def = {key: 'net', asc: !off};
+  const tint = r => r == null || r > N / 2 ? '' : ` style="background:color-mix(in srgb,var(--good) ${Math.round(38 * (1 - (r - 1) / (N / 2)))}%,transparent)"`;
+  const body = () => sortBy(id, shown(), cols, def).map(t => `<tr><td class="name"><b>${D.rk[off ? 'o' : 'd'][t.id]}</b>${link(t.id)}</td><td class="net">${fx(off ? t.o : t.d)}</td>${FACT.map((f, i) => `<td${f.dir ? tint(R[i][t.id]) : ''}>${fx(t[s][i], f.k)}${t[s][i] == null ? '' : f.u}<i>${R[i][t.id] ?? ''}</i></td>`).join('')}</tr>`).join('');
+  app.innerHTML = `<main class="wrap" style="padding-top:26px"><h1>Why the ${off ? 'offenses score' : 'defenses hold'}</h1><p style="padding-top:8px">Five things decide most games: staying on schedule, big plays, finishing drives, field position and turnovers. Games against FBS teams only, not adjusted for opponent. Darker green is a better rank.</p>
+  <div class="bar"><span class="seg" role="radiogroup" aria-label="Side of the ball">${[['fo', 'Offense'], ['fd', 'Defense']].map(([v, l]) => `<label><input type="radio" name="side" value="${v}"${v === s ? ' checked' : ''}>${l}</label>`).join('')}</span><input id="q" type="search" placeholder="Find a team" aria-label="Find a team" value="${esc(S.q)}">${confSel()}</div>
+  <div class="scroll wide heat"><table><thead><tr>${heads(id, cols, def)}</tr></thead><tbody>${body()}</tbody></table></div>
+  <div class="note">${FACT.filter(f => f.d).map(f => `<p><b>${f.n}</b>. ${esc(f.d)}</p>`).join('')}${off ? '' : '<p>Defense columns show what opponents did against the team, so a low success rate and a high turnover rate are good.</p>'}</div></main>`;
+  $$('[name=side]').forEach(r => r.onchange = () => { S.side = r.value; PAGES.factors(); $(`[name=side][value=${r.value}]`).focus(); });
+  $('#q').oninput = e => { S.q = e.target.value; $('tbody').innerHTML = body(); }; $('#conf').onchange = e => { S.conf = e.target.value; $('tbody').innerHTML = body(); };
+},
+
+conferences() {
+  const IND = c => /Independent/.test(c.c);
+  const C = confs().map(c => { const T = D.teams.filter(t => t.c === c); let w = 0, l = 0; for (const g of D.games) if (g.hs != null && D.by[g.h] && D.by[g.a] && D.by[g.h].c !== D.by[g.a].c) for (const [i, a, b] of [[g.h, g.hs, g.as], [g.a, g.as, g.hs]]) if (D.by[i].c === c) a > b ? w++ : l++; return {c, T, w, l, net: T.reduce((s, t) => s + t.net, 0) / T.length}; }).sort((a, b) => IND(a) - IND(b) || b.net - a.net);
+  const lo = Math.min(...D.teams.map(t => t.net)) - 1, hi = Math.max(...D.teams.map(t => t.net)) + 1, X = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
+  app.innerHTML = `<main class="wrap" style="padding-top:26px"><h1>The ${esc(C[0].c)} is the strongest conference</h1><p style="padding:8px 0 18px">Average net rating of each conference's members. Each dot is a team, and the line marks an average FBS team.</p>
+  <div class="scroll"><table><thead><tr><th class="l">Conference</th><th>Teams</th><th>Average</th><th class="l" style="width:42%">Worst to best</th><th data-tip="Record against FBS teams from other conferences, bowls included">Outside W–L</th><th class="l">Top team</th></tr></thead><tbody>${C.map((c, i) => `<tr><td class="name"><b>${IND(c) ? '–' : i + 1}</b><a href="${url('ratings')}" data-conf="${esc(c.c)}">${esc(c.c)}</a></td><td>${c.T.length}</td><td class="net">${sg(c.net)}</td><td><svg class="strip" role="img" aria-label="${esc(c.c)} teams from ${sg(c.T.at(-1).net)} to ${sg(c.T[0].net)}"><line x1="0" x2="100%" y1="11" y2="11"/><line x1="${X(0)}" x2="${X(0)}" y1="0" y2="22" style="stroke:var(--mute)"/>${c.T.map(t => `<circle cx="${X(t.net)}" cy="11" r="5.5" data-tip="${esc(t.n + ' ' + sg(t.net))}"/>`).join('')}</svg></td><td>${c.w}–${c.l}</td><td class="l">${link(c.T[0].id)}</td></tr>`).join('')}</tbody></table></div></main>`;
+  $$('[data-conf]').forEach(a => a.onclick = () => { S.conf = a.dataset.conf; S.q = ''; });
+},
+
+matchup() {
+  if (!D.by[S.a]) S.a = D.teams[0].id; if (!D.by[S.b]) S.b = D.teams[1].id;
+  const a = D.by[S.a], b = D.by[S.b], L = +S.loc, nd = D.poss + (a.t - D.pace0) / 2 + (b.t - D.pace0) / 2, pt = (x, y, l) => Math.max(0, nd * ((x.o + y.d - D.mu) / 10 + D.hfa / 2 * l) + D.extra), pa = pt(a, b, L), pb = pt(b, a, -L), wp = phi((pa - pb) / D.sigma);
+  const [ra, rb] = a === b ? [Math.round(pa), Math.round(pb)] : pair(pa, pb, wp);
+  const opts = id => [...D.teams].sort((x, y) => x.n.localeCompare(y.n)).map(t => `<option value="${t.id}"${t.id === id ? ' selected' : ''}>${esc(t.n)}</option>`).join('');
+  const F = D.f, N = D.teams.length;
+  const vs = (x, y) => `<section><h2>When ${esc(x.n)} has the ball</h2><div class="scroll"><table><thead><tr><th class="l"></th><th>Offense</th><th>Defense</th></tr></thead><tbody><tr><td class="l">Adjusted points per 10 drives</td><td>${fx(x.o)}<i>${D.rk.o[x.id]}</i></td><td>${fx(y.d)}<i>${D.rk.d[y.id]}</i></td></tr>${FACT.slice(0, 5).map((f, i) => `<tr><td class="l">${f.n}</td><td>${fx(x.fo[i], f.k)}${f.u}<i>${F.fo[i][x.id] ?? ''}</i></td><td>${fx(y.fd[i], f.k)}${f.u}<i>${F.fd[i][y.id] ?? ''}</i></td></tr>`).join('')}</tbody></table></div></section>`;
+  const fav = wp >= .5 ? a : b;
+  app.innerHTML = `<section class="turf hero"><div class="wrap"><h1>${a === b ? 'Pick two different teams' : `${esc(fav.n)} would win ${pct(Math.max(wp, 1 - wp)).replace('>', 'over ')} of the time`}</h1>
+  <div class="pick"><label>Team<select id="ma">${opts(a.id)}</select></label><label>Opponent<select id="mb">${opts(b.id)}</select></label><span class="seg" role="radiogroup" aria-label="Where">${[['1', 'Home'], ['0', 'Neutral'], ['-1', 'Away']].map(([v, l]) => `<label><input type="radio" name="loc" value="${v}"${v === S.loc ? ' checked' : ''}>${l}</label>`).join('')}</span></div>
+  <div class="score"><div><b>${ra}</b><span>${link(a.id)}</span><small>${wl(a)}</small></div><p>${L ? (L > 0 ? 'at home' : 'on the road') : 'neutral site'}</p><div><b>${rb}</b><span>${link(b.id)}</span><small>${wl(b)}</small></div></div><div class="odds" style="margin-bottom:24px"><span class="${wp >= .5 ? 'fav' : ''}" style="width:${wp * 100}%"></span><span class="${wp < .5 ? 'fav' : ''}" style="width:${(1 - wp) * 100}%"></span></div></div></section>
+  <main class="wrap"><div class="two">${vs(a, b)}${vs(b, a)}</div><div class="note"><p>Small numbers are ranks among ${N} FBS teams. The score uses each team's rating at the end of the ${D.season === +IDX.current ? 'latest week' : `${D.season} season`}. Injuries, weather and opt-outs are not included.</p></div></main>`;
+  $('#ma').onchange = e => { S.a = +e.target.value; PAGES.matchup(); $('#ma').focus(); }; $('#mb').onchange = e => { S.b = +e.target.value; PAGES.matchup(); $('#mb').focus(); };
+  $$('[name=loc]').forEach(r => r.onchange = () => { S.loc = r.value; PAGES.matchup(); $(`[name=loc][value="${r.value}"]`).focus(); });
+},
+
+team(id) {
+  const t = D.by[id]; if (!t) { app.innerHTML = `<main class="wrap" style="padding-top:26px"><h1>That team isn't in the ${D.season} FBS ratings</h1><p style="padding-top:12px"><a href="${url('ratings')}">See the ratings</a></p></main>`; return; }
+  const R = D.rk, G = D.games.filter(g => g.h === t.id || g.a === t.id), stat = (v, l, k) => `<div><b>${v}</b><span>${l}${k && R[k][t.id] ? `, No. ${R[k][t.id]}` : ''}</span></div>`;
+  const rows = G.map(g => { const h = g.h === t.id, o = h ? g.a : g.h, f = g.hs != null, us = h ? g.hs : g.as, them = h ? g.as : g.hs, p = h ? g.wp : 1 - g.wp, pr = pair(g.ph, g.pa, g.wp), pu = pr[h ? 0 : 1], pt = pr[h ? 1 : 0], k = Math.min(g.k, D.n - 1), c = h ? g.ch : g.ca, r = D.at[k][o];
+    return `<tr><td class="l">${day(g.d)}</td><td class="name"><span class="mute" style="font-weight:400">${g.x ? 'vs' : h ? 'vs' : 'at'}</span> ${link(o)}<i class="mute" style="font-style:normal;font-weight:400;font-size:13px;padding-left:5px">${r ?? 'FCS'}</i></td><td class="${f ? (us > them ? 'up' : 'dn') : ''}" style="font-weight:700">${f ? `${us > them ? 'W' : 'L'} ${us}–${them}` : `<span class="mute" style="font-weight:400">${clock(g.tm)}</span>`}</td><td>${f ? sg(c) : ''}</td><td>${f ? sg(t.hist[Math.min(g.k + 1, D.n - 1)]) : ''}</td><td>${pu}–${pt}</td><td>${pct(p)}</td></tr>`; }).join('');
+  const fr = FACT.map((f, i) => `<tr><td class="l">${f.n}</td>${['fo', 'fd'].map(s => `<td>${fx(t[s][i], f.k)}${t[s][i] == null ? '' : f.u}<i>${D.f[s][i][t.id] ?? ''}</i></td>`).join('')}</tr>`).join('');
+  app.innerHTML = `<section class="turf hero"><div class="wrap"><h1>No. ${R.net[t.id]} ${esc(t.n)}</h1><p>${wl(t)}${t.cw + t.cl ? `, ${t.cw}–${t.cl} in the ${esc(t.c)}` : `, ${esc(t.c)}`}. ${D.season} season.</p>
+  <div class="stats">${stat(sg(t.net), 'net rating')}${stat(fx(t.o), 'offense', 'o')}${stat(fx(t.d), 'defense', 'd')}${stat(fx(t.t), 'pace', 't')}${stat(sg(t.sos), 'schedule', 'sos')}${stat(sg(t.wab), 'résumé', 'wab')}</div></div></section>
+  <main class="wrap"><div style="padding-top:26px"><h2>Net rating, week by week</h2><svg class="chart" role="img" aria-label="${esc(t.n)} net rating by week, from ${sg(t.hist[0])} to ${sg(t.net)}"></svg></div>
+  <div class="two team"><section><h2>Games</h2><div class="scroll"><table><thead><tr><th class="l">Date</th><th class="l">Opponent</th><th>Result</th><th>Change</th><th>Rating</th><th>Predicted</th><th>Win odds</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+  <section><h2>How they do it</h2><div class="scroll"><table><thead><tr><th class="l">Against FBS teams</th><th>Offense</th><th>Defense</th></tr></thead><tbody>${fr}</tbody></table></div><p class="mute" style="padding-top:10px;font-size:15px">Small numbers are national ranks. Pass rate and seconds per play are ranked highest first.</p></section></div></main>`;
+  const svg = $('.chart'), H = t.hist, lab = k => k === 0 ? 'Preseason' : 'After ' + (D.weeks[k - 1] ?? `week ${k - 1}`).replace(/^Bowls, /, 'games of ').replace(/,.*/, m => /games of/.test(m) ? m : '');
+  let x, y, W; const draw = () => { W = svg.clientWidth; const h = svg.clientHeight, mn = Math.min(...H), mx = Math.max(...H), pad = Math.max(2, (10 - mx + mn) / 2), lo = Math.floor((mn - pad) / 5) * 5, hi = Math.ceil((mx + pad) / 5) * 5; x = k => 40 + (H.length > 1 ? k / (H.length - 1) : 0) * (W - 104); y = v => 12 + (hi - v) / (hi - lo) * (h - 44);
+    let g = ''; for (let v = lo; v <= hi; v += (hi - lo > 25 ? 10 : 5)) g += `<line x1="40" x2="${W - 58}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v ? '--line' : '--mute'})"/><text x="32" y="${y(v) + 4.5}" text-anchor="end">${v ? sg(v, 0) : '0'}</text>`;
+    const step = W < 560 ? 4 : 2; H.forEach((_, k) => { if (k % step === 0 && (k || 1)) g += `<text x="${x(k)}" y="${h - 8}" text-anchor="${k ? 'middle' : 'start'}"${k ? '' : ' dx="-8"'}>${k ? (D.weeks[k - 1] ?? '').startsWith('Bowls') ? 'Bowls' : 'Wk ' + (k - 1) : 'Pre'}</text>`; });
+    svg.innerHTML = g + `<polyline fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" points="${H.map((v, k) => x(k).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}"/><circle cx="${x(H.length - 1)}" cy="${y(H.at(-1))}" r="5" fill="var(--good)"/><text class="end" x="${x(H.length - 1) + 10}" y="${y(H.at(-1)) + 5}">${sg(H.at(-1))}</text><g class="cur"></g>`; };
+  onSize(svg, draw);
+  svg.onpointermove = e => { const r = svg.getBoundingClientRect(), k = Math.max(0, Math.min(H.length - 1, Math.round((e.clientX - r.left - 40) / (W - 104) * (H.length - 1)))); $('.cur', svg).innerHTML = `<line x1="${x(k)}" x2="${x(k)}" y1="8" y2="${svg.clientHeight - 30}" stroke="var(--mute)"/><circle cx="${x(k)}" cy="${y(H[k])}" r="5.5" fill="var(--pylon)" stroke="var(--bg)" stroke-width="2"/>`; showTip(r.left + x(k), r.top + y(H[k]), `${esc(lab(k))}<br><b>${sg(H[k])}</b>, No. ${D.at[k][t.id]}`); };
+  svg.onpointerleave = () => { $('.cur', svg).innerHTML = ''; tip.hidden = true; };
+},
+
+method() {
+  const Y = Object.entries(IDX.seasons).filter(([, v]) => v.acc).sort((a, b) => b[0] - a[0]);
+  app.innerHTML = `<main class="wrap" style="padding-top:26px"><div class="two" style="padding-top:0"><section class="prose"><h1>How it works</h1>
+  <p>A football team gets about eleven real possessions a game, so ten drives is close to a day's work. Every rating here answers one question: how many points would this team win or lose by over ten drives against an average FBS team?</p>
+  <h2>Performance</h2><p>Each drive is worth the points it produced: seven for a touchdown, three for a field goal. A drive that ends in a pick-six, safety or punt-return touchdown costs the offense those points. Drives cut off by halftime or the final whistle don't count.</p>
+  <p>All ${D.teams.length} teams are then solved together, so scoring 30 on a great defense counts for more than scoring 30 on a poor one. Home field is worth about 2.7 points.</p>
+  <h2>Outcome</h2><p>Winning ugly and losing well are different things, so the record gets its own number. Résumé asks how many games the No. 12 team would expect to win against the same schedule, then subtracts that from the team's real wins.</p>
+  <h2>Every week</h2><p>New games are added and the whole season is solved again. The preseason rating is 90% of last season's, and it counts as much as 40 drives. After about four games, this season outweighs it. An old win changes in value as the opponent's season unfolds.</p></section>
+  <section class="prose"><h2 style="padding-top:0">How good are the picks?</h2><p>Each week's games were predicted using only earlier results. These cover games between two FBS teams.</p>
+  <div class="scroll"><table><thead><tr class="grp"><th></th><th></th><th colspan="2">Points off per game</th><th colspan="2">Winners picked</th></tr><tr><th class="l">Season</th><th>Games</th><th>Ten Drives</th><th>Betting line</th><th>Ten Drives</th><th>Betting line</th></tr></thead><tbody>${Y.map(([y, {acc: a}]) => `<tr><td class="l">${esc(y)}</td><td>${a.n}</td><td class="net">${a.miss.toFixed(1)}</td><td>${a.vmiss.toFixed(1)}</td><td class="net">${a.win.toFixed(0)}%</td><td>${a.vwin.toFixed(0)}%</td></tr>`).join('')}</tbody></table></div>
+  <p>The betting market is better, as it should be: it knows about injuries, transfers and weather. The model's few settings were chosen using the 2022 to 2026 seasons, so expect new seasons to be slightly less flattering. Don't bet on it.</p>
+  <h2>The columns</h2><dl><dt>Net</dt><dd>Offense minus defense.</dd><dt>Offense, defense</dt><dd>Points scored or allowed per ten drives against an average opponent.</dd><dt>Pace</dt><dd>Drives per game, adjusted for opponents.</dd><dt>Luck</dt><dd>Actual winning percentage minus the one implied by the average scoring margin and how much it varies.</dd><dt>Strength of schedule</dt><dd>Average rating of opponents already played. FCS opponents are rated too.</dd><dt>Win odds</dt><dd>Real margins scatter around the prediction with a standard deviation of 16 points. The odds come from that spread.</dd></dl></section></div></main>`;
+}};
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (!b) return; const {sort, key, asc} = b.dataset, cur = b.closest('th').getAttribute('aria-sort'); S.sort[sort] = {key, asc: cur ? cur !== 'ascending' : asc === '1'}; const sx = $('.wide')?.scrollLeft, y = scrollY; route(true); if ($('.wide')) $('.wide').scrollLeft = sx; scrollTo(0, y); $(`[data-key="${key}"]`)?.focus({preventScroll: true}); });
+$('#season').onchange = e => { const p = (location.hash.slice(1) || 'ratings').replace(/-20\d\d$/, ''); S.q = ''; location.hash = p + (e.target.value === IDX.current ? '' : '-' + e.target.value); };
+let seq = 0;
+async function route(stay) {
+  const n = ++seq, h = location.hash.slice(1) || 'ratings', ym = h.match(/^(.*?)-(20\d\d)$/), y = ym && IDX.seasons[ym[2]] ? ym[2] : IDX.current, p = (ym ? ym[1] : h).split('-');
+  tip.hidden = true;
+  if (cache[y]) D = cache[y]; else { const d = await load(y); if (n !== seq) return; D = d; }
+  if (S.conf && !confs().includes(S.conf)) S.conf = '';
+  $('#season').value = y; $$('[data-page]').forEach(a => { a.href = url(a.dataset.page); a.dataset.page === p[0] && a.closest('nav') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  sizer.disconnect(); (Object.hasOwn(PAGES, p[0]) ? PAGES[p[0]] : PAGES.ratings)(p[1]);
+  if (stay !== true) scrollTo(0, 0);
+}
+const fail = e => { app.innerHTML = '<main class="wrap" style="padding-top:26px"><h1>The ratings didn\'t load</h1><p style="padding-top:10px">Reload the page to try again.</p></main>'; console.error(e); };
+addEventListener('hashchange', () => route().catch(fail));
+async function start(saved) {
+  try { if (saved && saved.sort) S = {...S, ...saved};
+    const r = await fetch('data/seasons.json'); if (!r.ok) throw new Error('No season list'); IDX = await r.json();
+    if (!IDX.seasons[IDX.current]) IDX.current = Object.keys(IDX.seasons).sort().at(-1);
+    $('#season').innerHTML = Object.keys(IDX.seasons).sort().reverse().map(y => `<option>${esc(y)}</option>`).join(''); await route(true);
+  } catch (e) { fail(e); }
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
